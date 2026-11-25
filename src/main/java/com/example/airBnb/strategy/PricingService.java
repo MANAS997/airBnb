@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class PricingService {
@@ -23,4 +24,9 @@ public class PricingService {
     }
 
 
+    public BigDecimal calculateTotalPrice(List<Inventory> inventoryList) {
+        return inventoryList.stream()
+                .map(this::calculateDynamicPricing)//map expression fo javastream equivalent to: .map(inventory -> calculateDynamicPricing(inventory))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 }

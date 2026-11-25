@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/hotels")
@@ -19,6 +20,7 @@ public class HotelBrowseController {
 
     private final InventoryService inventoryService;
     private final HotelService hotelService;
+    private final BookingService bookingService;
 
     @GetMapping("/search")
     public ResponseEntity<Page<HotelPriceDto>> searchHotels(@RequestBody HotelSearchRequest hotelSearchRequest) {
