@@ -1,6 +1,7 @@
 package com.example.airBnb.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -48,5 +49,6 @@ public class Hotel
     private User owner;
 
     @OneToMany(mappedBy = "hotel")
+    @JsonIgnore//to ignore specific fields while serialization and deserialization
     private List<Room> rooms;
 }
