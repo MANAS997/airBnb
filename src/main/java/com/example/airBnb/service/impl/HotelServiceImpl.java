@@ -1,16 +1,21 @@
 package com.example.airBnb.service.impl;
 
 import com.example.airBnb.dto.HotelDto;
+import com.example.airBnb.dto.HotelInfoDto;
+import com.example.airBnb.dto.RoomDto;
 import com.example.airBnb.entity.Hotel;
 import com.example.airBnb.entity.Room;
 import com.example.airBnb.exception.ResourceNotFoundException;
 import com.example.airBnb.repository.HotelRepository;
+import com.example.airBnb.repository.RoomRepository;
 import com.example.airBnb.service.HotelService;
 import com.example.airBnb.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
@@ -23,6 +28,8 @@ public class HotelServiceImpl implements HotelService {
     private final HotelRepository hotelRepository;
     private final ModelMapper modelMapper;
     private final InventoryService inventoryService;
+    private final RoomRepository roomRepository;
+
 
     @Override
     public HotelDto createNewHotel(HotelDto hotelDto) {
@@ -72,10 +79,28 @@ public class HotelServiceImpl implements HotelService {
     public void deleteHotelById(Long id) {
         Hotel hotel = hotelRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Hotel not found with ID: "+id));
 
-        hotelRepository.deleteById(id);
+
         for(Room room: hotel.getRooms()) {
-            inventoryService.deleteFutureInventories(room);
+            inventoryService.deleteAllInventories(room);
+            roomRepository.delete(room);//first delete all the rooms then we'll delete hotel
+
         }
+        hotelRepository.deleteById(id);
 
     }
+
+    @Override
+    public HotelInfoDto getHotelInfoById(Long hotelId) {
+        Hotel hotel = hotelRepository
+                .findById(hotelId)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with ID: "+hotelId));
+
+        List<RoomDto> rooms = hotel.getRooms()
+                .stream()
+                .map((element) -> modelMapper.map(element, RoomDto.class))
+                .toList();
+
+        return new HotelInfoDto(modelMapper.map(hotel, HotelDto.class), rooms);
+    }
+
 }
