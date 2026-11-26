@@ -5,6 +5,7 @@ import com.example.airBnb.dto.HotelInfoDto;
 import com.example.airBnb.dto.RoomDto;
 import com.example.airBnb.entity.Hotel;
 import com.example.airBnb.entity.Room;
+import com.example.airBnb.entity.User;
 import com.example.airBnb.exception.ResourceNotFoundException;
 import com.example.airBnb.repository.HotelRepository;
 import com.example.airBnb.repository.RoomRepository;
@@ -16,7 +17,9 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import static com.example.airBnb.util.AppUtils.getCurrentUser;
 import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 
@@ -102,5 +105,17 @@ public class HotelServiceImpl implements HotelService {
 
         return new HotelInfoDto(modelMapper.map(hotel, HotelDto.class), rooms);
     }
+    @Override
+    public List<HotelDto> getAllHotels() {
+        User user = getCurrentUser();
+        log.info("Getting all hotels for the admin user with ID: {}", user.getId());
+        List<Hotel> hotels = hotelRepository.findByOwner(user);
+
+        return hotels
+                .stream()
+                .map((element) -> modelMapper.map(element, HotelDto.class))
+                .collect(Collectors.toList());
+    }
+
 
 }

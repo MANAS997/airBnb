@@ -3,6 +3,8 @@ package com.example.airBnb.service;
 import com.example.airBnb.dto.HotelDto;
 import com.example.airBnb.dto.HotelInfoDto;
 
+import java.util.List;
+
 public interface HotelService {
     HotelDto createNewHotel(HotelDto hotelDto);
 
@@ -14,4 +16,6 @@ public interface HotelService {
 
     void activateHotel(Long hotelId);
     HotelInfoDto getHotelInfoById(Long hotelId);
+
+    List<HotelDto> getAllHotels();
 }
