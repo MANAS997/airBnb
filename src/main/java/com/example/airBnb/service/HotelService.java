@@ -2,6 +2,7 @@ package com.example.airBnb.service;
 
 import com.example.airBnb.dto.HotelDto;
 import com.example.airBnb.dto.HotelInfoDto;
+import com.example.airBnb.dto.HotelInfoRequestDto;
 
 import java.util.List;
 
@@ -15,7 +16,7 @@ public interface HotelService {
     void deleteHotelById(Long hotelId);
 
     void activateHotel(Long hotelId);
-    HotelInfoDto getHotelInfoById(Long hotelId);
+    HotelInfoDto getHotelInfoById(Long hotelId, HotelInfoRequestDto hotelInfoRequestDto);
 
     List<HotelDto> getAllHotels();
 }

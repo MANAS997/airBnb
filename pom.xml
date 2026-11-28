@@ -94,6 +94,12 @@
 			<artifactId>stripe-java</artifactId>
 			<version>34.2.0</version>
 		</dependency>
+		<!--swagger ui  added -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>2.8.3</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>

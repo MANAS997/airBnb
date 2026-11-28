@@ -1,13 +1,12 @@
 package com.example.airBnb.service.impl;
 
-import com.example.airBnb.dto.HotelDto;
-import com.example.airBnb.dto.HotelInfoDto;
-import com.example.airBnb.dto.RoomDto;
+import com.example.airBnb.dto.*;
 import com.example.airBnb.entity.Hotel;
 import com.example.airBnb.entity.Room;
 import com.example.airBnb.entity.User;
 import com.example.airBnb.exception.ResourceNotFoundException;
 import com.example.airBnb.repository.HotelRepository;
+import com.example.airBnb.repository.InventoryRepository;
 import com.example.airBnb.repository.RoomRepository;
 import com.example.airBnb.service.HotelService;
 import com.example.airBnb.service.InventoryService;
@@ -16,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,6 +32,7 @@ public class HotelServiceImpl implements HotelService {
     private final ModelMapper modelMapper;
     private final InventoryService inventoryService;
     private final RoomRepository roomRepository;
+    private final InventoryRepository inventoryRepository;
 
 
     @Override
@@ -93,15 +94,26 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
-    public HotelInfoDto getHotelInfoById(Long hotelId) {
+    public HotelInfoDto getHotelInfoById(Long hotelId, HotelInfoRequestDto hotelInfoRequestDto) {
         Hotel hotel = hotelRepository
                 .findById(hotelId)
                 .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with ID: "+hotelId));
 
-        List<RoomDto> rooms = hotel.getRooms()
-                .stream()
-                .map((element) -> modelMapper.map(element, RoomDto.class))
-                .toList();
+        long daysCount = ChronoUnit.DAYS.between(hotelInfoRequestDto.getStartDate(), hotelInfoRequestDto.getEndDate())+1;
+
+        List<RoomPriceDto> roomPriceDtoList = inventoryRepository.findRoomAveragePrice(hotelId,
+                hotelInfoRequestDto.getStartDate(), hotelInfoRequestDto.getEndDate(),
+                hotelInfoRequestDto.getRoomsCount(), daysCount);
+
+        List<RoomPriceResponseDto> rooms = roomPriceDtoList.stream()
+                .map(roomPriceDto -> {
+                    RoomPriceResponseDto roomPriceResponseDto = modelMapper.map(roomPriceDto.getRoom(),
+                            RoomPriceResponseDto.class);
+                    roomPriceResponseDto.setPrice(roomPriceDto.getPrice());
+                    return roomPriceResponseDto;
+                })
+                .collect(Collectors.toList());
+
 
         return new HotelInfoDto(modelMapper.map(hotel, HotelDto.class), rooms);
     }

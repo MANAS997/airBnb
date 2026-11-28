@@ -4,6 +4,8 @@ import com.example.airBnb.entity.User;
 import com.example.airBnb.entity.enums.Gender;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 
 public class GuestDto {
@@ -11,5 +13,5 @@ public class GuestDto {
     private User user;
     private String name;
     private Gender gender;
-    private Integer age;
+    private LocalDate dateOfBirth;
 }
